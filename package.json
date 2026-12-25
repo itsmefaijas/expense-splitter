@@ -1,0 +1,1 @@
+{ "name": "expense-splitter", "version": "1.0.0", "description": "Split shared expenses and settle up", "license": "MIT", "author": "Faijas Thacharakkal", "private": true, "main": "split.js", "scripts": { "test": "node --test" } }
