@@ -42,5 +42,42 @@
     }
     return out;
   }
-  return { shares: shares, balances: balances, settle: settle };
+
+  /** Per person: total paid, fair share of costs, and payments made or received (kind 'payment' rows). */
+  function summary(people, expenses) {
+    var out = {};
+    people.forEach(function (p) { out[p] = { paid: 0, share: 0, sent: 0, received: 0 }; });
+    expenses.forEach(function (e) {
+      if (!out[e.payer]) out[e.payer] = { paid: 0, share: 0, sent: 0, received: 0 };
+      var s = shares(e.amount, e.weights);
+      if (e.kind === 'payment') {
+        out[e.payer].sent += e.amount;
+        Object.keys(s).forEach(function (p) { if (!out[p]) out[p] = { paid: 0, share: 0, sent: 0, received: 0 }; out[p].received += s[p]; });
+      } else {
+        out[e.payer].paid += e.amount;
+        Object.keys(s).forEach(function (p) { if (!out[p]) out[p] = { paid: 0, share: 0, sent: 0, received: 0 }; out[p].share += s[p]; });
+      }
+    });
+    return out;
+  }
+
+  /** Spending per category (payments between people are left out). */
+  function byCategory(expenses) {
+    var out = {};
+    expenses.forEach(function (e) { if (e.kind === 'payment') return; var c = e.category || 'Other'; out[c] = (out[c] || 0) + e.amount; });
+    return out;
+  }
+
+  /** Expenses as CSV rows (amounts in minor units are converted with `decimals`). */
+  function toCsv(expenses, decimals) {
+    var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var f = function (m) { return (m / Math.pow(10, decimals)).toFixed(decimals); };
+    return ['type,what,category,amount,paid_by,shared_by'].concat(expenses.map(function (e) {
+      var s = shares(e.amount, e.weights);
+      return [e.kind === 'payment' ? 'payment' : 'expense', e.what || '', e.category || '', f(e.amount), e.payer,
+        Object.keys(s).map(function (p) { return p + ' ' + f(s[p]); }).join('; ')].map(q).join(',');
+    })).join('\n');
+  }
+
+  return { shares: shares, balances: balances, settle: settle, summary: summary, byCategory: byCategory, toCsv: toCsv };
 });

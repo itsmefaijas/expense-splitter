@@ -31,3 +31,21 @@ test('settlement never needs more than n-1 payments', () => {
   t.forEach(x => { net[x.from] += x.amount; net[x.to] -= x.amount; });
   for (const k in b) assert.equal(net[k] + b[k], 0);
 });
+
+test('payments between people settle balances', () => {
+  const people = ['Ali', 'Sara'];
+  const ex = [{ payer: 'Ali', amount: 1000, weights: { Ali: 1, Sara: 1 } }, { kind: 'payment', payer: 'Sara', amount: 500, weights: { Ali: 1 } }];
+  assert.deepEqual(S.balances(people, ex), { Ali: 0, Sara: 0 });
+  const sum = S.summary(people, ex);
+  assert.deepEqual(sum.Ali, { paid: 1000, share: 500, sent: 0, received: 500 });
+  assert.deepEqual(sum.Sara, { paid: 0, share: 500, sent: 500, received: 0 });
+});
+
+test('uneven weights, categories and CSV', () => {
+  const ex = [{ what: 'Room', category: 'Stay', payer: 'A', amount: 9000, weights: { A: 2, B: 1 } }, { what: '=x', category: 'Food', payer: 'B', amount: 300, weights: { A: 1, B: 1, C: 1 } }, { kind: 'payment', payer: 'B', amount: 100, weights: { A: 1 } }];
+  assert.deepEqual(S.byCategory(ex), { Stay: 9000, Food: 300 });
+  const csv = S.toCsv(ex, 3).split('\n');
+  assert.equal(csv[1], 'expense,Room,Stay,9.000,A,A 6.000; B 3.000');
+  assert.ok(csv[2].startsWith("expense,'=x,Food"));
+  assert.ok(csv[3].startsWith('payment,'));
+});

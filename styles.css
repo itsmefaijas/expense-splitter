@@ -96,3 +96,9 @@ footer a{color:var(--blue);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}.chips label{display:flex;gap:.3rem;align-items:center;border:1px solid var(--line);border-radius:999px;padding:.3rem .7rem}.chips input{width:auto}
 .pay li{padding:.4rem 0;border-bottom:1px solid var(--line);list-style:none}.pay{padding:0}
 .pos{color:#1b7f3b}.neg{color:var(--err)}
+
+/* v3 features */
+.check{display:flex;gap:.5rem;align-items:center;margin:.4rem 0 .8rem;font-size:.95rem}.check input{width:auto}
+.chips input.w{width:3.4rem;padding:.2rem .35rem}
+tr.payment td{color:var(--muted);font-style:italic}
+#cats td:last-child,#sum td{font-variant-numeric:tabular-nums}

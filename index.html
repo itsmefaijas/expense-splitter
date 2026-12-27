@@ -30,15 +30,38 @@
         <label class="field"><span>What for</span><input id="what" placeholder="Dinner"></label>
         <label class="field"><span>Amount</span><input id="amt" type="number" step="any" min="0"></label>
       </div>
-      <label class="field"><span>Paid by</span><select id="payer"></select></label>
+      <div class="row">
+        <label class="field"><span>Paid by</span><select id="payer"></select></label>
+        <label class="field"><span>Category</span><select id="cat"><option>Food</option><option>Transport</option><option>Stay</option><option>Fuel</option><option>Groceries</option><option>Bills</option><option>Fun</option><option>Other</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="uneven"> Split unevenly (set how many shares each person takes, for example 2 for a couple)</label>
       <span class="muted">Shared by</span><div class="chips" id="among"></div>
       <div class="actions"><button type="button" class="primary" id="addE">Add expense</button></div>
       <p id="err" class="error" hidden></p>
     </section>
+    <section class="card">
+      <h2>Record a payment</h2>
+      <p class="muted">When someone pays back, add it here and the balances update.</p>
+      <div class="row">
+        <label class="field"><span>Who paid</span><select id="pFrom"></select></label>
+        <label class="field"><span>To whom</span><select id="pTo"></select></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Amount</span><input id="pAmt" type="number" step="any" min="0"></label>
+        <div class="field"><span>&nbsp;</span><button type="button" id="addPay">Record payment</button></div>
+      </div>
+      <p id="pErr" class="error" hidden></p>
+    </section>
     <section class="card"><h2>Expenses</h2><table id="list"><tbody></tbody></table></section>
+    <section class="card">
+      <h2>Who spent what</h2>
+      <table id="sum"><thead><tr><th>Person</th><th>Paid</th><th>Fair share</th></tr></thead><tbody></tbody></table>
+      <h3>By category</h3>
+      <table id="cats"><tbody></tbody></table>
+    </section>
     <section class="card" aria-live="polite">
       <h2>Settle up</h2><table id="bal"><tbody></tbody></table><ul class="pay" id="pay"></ul>
-      <div class="actions"><button type="button" id="share">Copy share link</button><button type="button" id="copyText">Copy summary</button><button type="button" id="reset">Start over</button></div>
+      <div class="actions"><button type="button" id="share">Copy share link</button><button type="button" id="copyText">Copy summary</button><button type="button" id="csv">Download CSV</button><button type="button" id="reset">Start over</button></div>
       <p class="muted" id="msg"></p>
     </section>
   </main>
