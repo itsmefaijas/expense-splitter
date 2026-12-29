@@ -7,10 +7,13 @@
     if (/^#s=/.test(location.hash)) st = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
     else { var s = JSON.parse(localStorage.getItem('splitter')); if (s && s.people) st = s; }
   } catch (_) {}
-  $('cur').selectedIndex = st.cur || 0;
+  // currency is kept by code; older saves and links kept a list position (0 OMR, 1 AED, 2 SAR, 3 INR, 4 USD), and the rupee now opens as AED
+  var CODES = [].map.call($('cur').options, function (o) { return o.dataset.code; });
+  if (!st.code) st.code = ['OMR', 'AED', 'SAR', 'AED', 'USD'][st.cur || 0] || 'OMR';
+  $('cur').selectedIndex = Math.max(0, CODES.indexOf(st.code));
   function dec() { return +$('cur').value; } function code() { return $('cur').options[$('cur').selectedIndex].text; }
   function fmt(m) { return code() + ' ' + (m / Math.pow(10, dec())).toFixed(dec()); }
-  function save() { st.cur = $('cur').selectedIndex; localStorage.setItem('splitter', JSON.stringify(st)); }
+  function save() { st.code = CODES[$('cur').selectedIndex]; delete st.cur; localStorage.setItem('splitter', JSON.stringify(st)); }
   function render() {
     var pb = $('people'); pb.innerHTML = '';
     st.people.forEach(function (p) { var l = el('label', p + ' '), x = el('button', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + p); x.style.cssText = 'border:0;background:none;cursor:pointer;color:inherit';
